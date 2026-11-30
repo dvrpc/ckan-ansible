@@ -4,10 +4,10 @@
 bantime = 1h
 # after this many failed attempts
 maxretry = 4
-# in this long of a period 
+# in this long of a period
 findtime = 24h
 
-# "bantime.increment" to search db of previously banned IPs and increase bantime 
+# "bantime.increment" to search db of previously banned IPs and increase bantime
 bantime.increment = true
 
 # coefficient to calculate exponent growing of the formula or common multiplier
@@ -16,5 +16,32 @@ bantime.factor = 1
 # we use multipliers instead of formula
 bantime.multipliers = 1 2 12 24 168
 
+# "ignoreip" can be a list of IP addresses, CIDR masks or DNS hosts. Fail2ban
+# will not ban a host which matches an address in this list. Several addresses
+# can be defined using space (and/or comma) separator.
+# After localhost. 20.246.90.140 is GIS server.
+ignoreip = 127.0.0.1/8 ::1 20.246.90.140
+
 [sshd]
 enabled = true
+
+[nginx-botsearch]
+backend = polling
+journalmatch =
+logpath = /var/log/nginx/access.log
+enabled = true
+filter = nginx-botsearch
+findtime = 1h
+maxretry = 90
+
+# This filter comes from <https://gist.github.com/dale3h/660fe549df8232d1902f338e6d3b39ed>,
+# including a comment that restricts the regex to the user-agent.
+[nginx-badbots]
+backend = polling
+journalmatch =
+logpath = /var/log/nginx/access.log
+enabled = true
+filter = nginx-badbots
+maxretry = 2
+findtime = 24h
+bantime = 48h

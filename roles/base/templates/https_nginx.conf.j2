@@ -1,6 +1,9 @@
 proxy_cache_path /tmp/nginx_cache levels=1:2 keys_zone=cache:30m max_size=250m;
 proxy_temp_path /tmp/nginx_proxy 1 2;
 
+# rate limiting
+limit_req_zone $binary_remote_addr zone=one:10m rate=1r/s;
+
 server {
     server_name {{ domain }};
     listen 80;
@@ -11,6 +14,8 @@ server {
     server_name {{ domain }};
     listen 443 ssl;
     client_max_body_size 100M;
+
+    limit_req zone=one burst=20;
 
     location / {
         proxy_pass http://127.0.0.1:8080/;
@@ -25,6 +30,10 @@ server {
         # proxy_ignore_headers X-Accel-Expires Expires Cache-Control;
     }
     rewrite ^/$ https://{{ domain }}/dataset/ redirect;
+
+    location = /robots.txt {
+        root /var/www/html;
+    }
 
     location  /.well-known/ {
         root /var/www/html;

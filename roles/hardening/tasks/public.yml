@@ -18,9 +18,25 @@
     mode: '0644'
   notify: reload sshd
 
+- name: Add custom badbots filter for fail2ban
+  copy:
+    src: nginx-badbots.conf
+    dest: /etc/fail2ban/filter.d/nginx-badbots.conf
+    mode: 0644
+  notify: restart fail2ban
+
 - name: Configure fail2ban
   copy:
     src: jail.local
     dest: /etc/fail2ban/jail.local
     mode: '0644'
   notify: restart fail2ban
+
+# NOTE: This requires the directive `location = /robots.txt` to be set in the nginx config
+# file for server
+- name: Upload robots.txt, which primarily blocks AI scrapers
+  copy:
+    src: robots.txt
+    dest: /var/www/html/
+    mode: 0644
+  notify: reload nginx

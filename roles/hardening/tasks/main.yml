@@ -1,18 +1,18 @@
 ---
 # tasks file for hardening
-- name: Install system packages
-  apt:
-    name:
-      - fail2ban
-      - ufw
-    state: latest
-
 - name: Upgrade system packages
   apt:
     upgrade: true
     update_cache: true
     cache_valid_time: 86400  # one day
     autoremove: true
+
+- name: Install system packages
+  apt:
+    name:
+      - fail2ban
+      - ufw
+    state: latest
 
 - name: Enable firewall
   ufw:
