@@ -173,6 +173,9 @@ Disallow: /
 User-agent: EchoboxBot
 Disallow: /
 
+User-agent: ElevenlabsCrawler
+Disallow: /
+
 User-agent: ExaBot
 Disallow: /
 
@@ -399,6 +402,9 @@ User-agent: QuillBot
 Disallow: /
 
 User-agent: quillbot.com
+Disallow: /
+
+User-agent: Reflectionbot
 Disallow: /
 
 User-agent: SBIntuitionsBot
