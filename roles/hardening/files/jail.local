@@ -19,8 +19,8 @@ bantime.multipliers = 1 2 12 24 168
 # "ignoreip" can be a list of IP addresses, CIDR masks or DNS hosts. Fail2ban
 # will not ban a host which matches an address in this list. Several addresses
 # can be defined using space (and/or comma) separator.
-# After localhost. 20.246.90.140 is GIS server.
-ignoreip = 127.0.0.1/8 ::1 20.246.90.140
+# After localhost, the two IPs are from GIS.
+ignoreip = 127.0.0.1/8 ::1 20.246.90.140 172.206.106.88
 
 [sshd]
 enabled = true
