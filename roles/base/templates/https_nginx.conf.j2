@@ -2,7 +2,7 @@ proxy_cache_path /tmp/nginx_cache levels=1:2 keys_zone=cache:30m max_size=250m;
 proxy_temp_path /tmp/nginx_proxy 1 2;
 
 # rate limiting
-limit_req_zone $binary_remote_addr zone=one:10m rate=1r/s;
+limit_req_zone $binary_remote_addr zone=one:10m rate=5r/s;
 
 server {
     server_name {{ domain }};
@@ -15,7 +15,7 @@ server {
     listen 443 ssl;
     client_max_body_size 100M;
 
-    limit_req zone=one burst=20;
+    limit_req zone=one burst=30 nodelay;
 
     location / {
         proxy_pass http://127.0.0.1:8080/;

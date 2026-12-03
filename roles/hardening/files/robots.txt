@@ -1,4 +1,7 @@
 # From <https://github.com/ai-robots-txt/ai.robots.txt>.
+User-agent: *
+Disallow: /datastore/dump
+
 User-agent: AddSearchBot
 Disallow: /
 
