@@ -570,3 +570,34 @@
       become_user: postgres
 
 # TODO: cronjob for regular backups (and export to linux4) if not already being done.
+- name: Create directory for regular backups
+  become_user: postgres
+  file:
+    path: "{{ db_backup_dir }}"
+    state: directory
+    mode: '0755'
+  when: env == "production"
+
+- name: Create cronjob to backup db weekly
+  cron:
+    name: "Backup ckan_default database"
+    minute: "5"
+    hour: "2"
+    day: "*"
+    month: "*"
+    weekday: "1"
+    job: "pg_dump -Fc -d ckan_default > {{ db_backup_dir }}/ckan_default.dump.bk"
+    user: postgres
+  when: env == "production"
+
+- name: Create cronjob to backup db weekly
+  cron:
+    name: "Backup datastore_default database"
+    minute: "20"
+    hour: "2"
+    day: "*"
+    month: "*"
+    weekday: "1"
+    job: "pg_dump -Fc -d datastore_default > {{ db_backup_dir }}/datastore_default.dump.bk"
+    user: postgres
+  when: env == "production"

@@ -1,0 +1,14 @@
+---
+- name: Create directory for ssh keys for postgres user
+  file:
+    path: ~/.ssh
+    state: directory
+    mode: '0700'
+  become: true
+  become_user: postgres
+
+- name: Add SSH public key for postgres user
+  authorized_key:
+    user: postgres
+    key: "{{ lookup('file', '{{ public_key }}') }}"
+    state: present

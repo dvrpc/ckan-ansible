@@ -83,6 +83,8 @@
       tags: base
     - role: dvrpc_theme
       tags: theme
+    - role: linux4_ckan_conn
+      tags: linux4_ckan_conn
     - scheming
     - pdfview
     - geoview
