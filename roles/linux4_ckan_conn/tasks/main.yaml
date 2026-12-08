@@ -1,14 +1,26 @@
 ---
-- name: Create directory for ssh keys for postgres user
-  file:
-    path: ~/.ssh
-    state: directory
-    mode: '0700'
-  become: true
-  become_user: postgres
+- name: Enable login by backup user (existing user/group on Debian)
+  user:
+    name: backup
+    shell: /bin/bash
 
-- name: Add SSH public key for postgres user
-  authorized_key:
-    user: postgres
-    key: "{{ lookup('file', '{{ public_key }}') }}"
+- name: Add postgres to the backup group so that it can write to any directory group owns
+  user:
+    name: postgres
+    append: true
+    groups: backup
+
+- name: Create directory for ssh key
+  file:
+    path: /var/backups/.ssh
+    owner: backup
+    group: backup
+    mode: '0700'
+    state: directory
+
+- name: Add public SSH key
+  ansible.posix.authorized_key:
+    user: backup
+    path: /var/backups/.ssh/authorized_keys
+    key: "{{ lookup('file', 'backup.pub') }}"
     state: present

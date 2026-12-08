@@ -8,7 +8,7 @@ upgrade_ckan: false
 upgrade_db: false
 
 # database backups (on server)
-db_backup_dir: "/var/lib/postgresql/backups"
+db_backup_dir: "/var/backups/postgres"
 
 # Postgres settings.
 # https://pgtune.leopard.in.ua/ used to generate these, except encryption.

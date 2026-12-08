@@ -569,13 +569,17 @@
       become: true
       become_user: postgres
 
-# TODO: cronjob for regular backups (and export to linux4) if not already being done.
-- name: Create directory for regular backups
-  become_user: postgres
+- name: Create directory for db backups
   file:
     path: "{{ db_backup_dir }}"
     state: directory
-    mode: '0755'
+    owner: backup
+    group: backup
+    # '2' at start of mode sets the SGID on the dir, making any file put here owned by the group,
+    # rather than user. Since we set 'other' permissions to 0, this is necessary to enable access
+    # by the 'backup' user from linux4. It is '7' for the group, so that members of the 'backup'
+    # group (which postgres is, via the linux4_ckan_conn role) can write to it.
+    mode: '2770'
   when: env == "production"
 
 - name: Create cronjob to backup db weekly
