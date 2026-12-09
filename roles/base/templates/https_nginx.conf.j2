@@ -1,8 +1,27 @@
 proxy_cache_path /tmp/nginx_cache levels=1:2 keys_zone=cache:30m max_size=250m;
 proxy_temp_path /tmp/nginx_proxy 1 2;
 
+# On rate limiting and allow-list for the rate limiting, see:
+#  - <https://nginx.org/en/docs/http/ngx_http_limit_req_module.html>
+#  - <https://blog.nginx.org/blog/rate-limiting-nginx>
+# NOTE: nginx must be restarted, rather than reloaded, after changes to settings related to this.
+
+# allow-list for rate limiting
+geo $limit {
+    default 1;
+    192.168.0.0/24 0;
+    63.88.113.130 0; # DVRPC
+    172.206.106.88 0; # DVRPC GIS
+}
+
+map $limit $limit_key {
+    0 "";
+    1 $binary_remote_addr;
+}
+
 # rate limiting
-limit_req_zone $binary_remote_addr zone=one:10m rate=5r/s;
+limit_req_zone $limit_key zone=one:10m rate=5r/s;
+limit_req_status 429; # nginx defaults to 503
 
 server {
     server_name {{ domain }};
@@ -15,6 +34,7 @@ server {
     listen 443 ssl;
     client_max_body_size 100M;
 
+    # rate limiting
     limit_req zone=one burst=30 nodelay;
 
     location / {
